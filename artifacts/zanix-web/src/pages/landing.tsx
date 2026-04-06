@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence, useScroll, useTransform, useInView } from "framer-motion";
 import {
@@ -363,63 +363,134 @@ function FeatureCard({ icon: Icon, color, bg, border, title, desc, tools, badge,
   );
 }
 
-// ── Pricing card ──────────────────────────────────────────────────
-function PricingCard({ title, price, features, highlighted = false, onClick }: any) {
+// ── Pricing card (redesigned) ─────────────────────────────────────
+interface PricingPlan {
+  id: string;
+  title: string;
+  subtitle: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  color: string;
+  gradient: string;
+  borderColor: string;
+  glowColor: string;
+  icon: React.ElementType;
+  badge?: string;
+  features: { text: string; included: boolean; highlight?: boolean }[];
+  highlighted?: boolean;
+  onClick: () => void;
+  annual: boolean;
+}
+
+function PricingCard({ id, title, subtitle, monthlyPrice, annualPrice, color, gradient, borderColor, glowColor, icon: Icon, badge, features, highlighted = false, onClick, annual }: PricingPlan) {
+  const price = annual ? annualPrice : monthlyPrice;
+  const savings = monthlyPrice > 0 ? Math.round(((monthlyPrice - annualPrice) / monthlyPrice) * 100) : 0;
+
   return (
     <motion.div
-      whileHover={{ y: -10, transition: { duration: 0.28 } }}
+      whileHover={{ y: highlighted ? -6 : -8, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] } }}
       className={cn(
-        "relative p-8 rounded-3xl border text-left transition-all duration-300 overflow-hidden",
+        "relative rounded-3xl border text-left transition-all duration-300 overflow-hidden flex flex-col",
         highlighted
-          ? "border-primary/45 shadow-[0_0_70px_hsl(260_84%_63%/0.2)] bg-gradient-to-b from-primary/10 to-transparent glass-elevated"
-          : "glass-card border-white/7 hover:shadow-[0_4px_24px_hsl(260_84%_63%/0.06)]"
+          ? cn("shadow-[0_0_80px_hsl(260_84%_63%/0.22)]", borderColor)
+          : cn("border-white/8 hover:border-white/14")
       )}
     >
+      {/* Animated border glow for highlighted */}
       {highlighted && (
-        <>
-          <div className="absolute -top-4 inset-x-0 flex justify-center">
-            <motion.span 
-              animate={{ y: [0, 2, 0] }}
-              transition={{ duration: 2.5, repeat: Infinity }}
-              className="bg-gradient-to-r from-primary to-cyan-400 text-white text-[11px] font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-[0_0_24px_hsl(260_84%_63%/0.35)]"
-            >
-              Most Popular
-            </motion.span>
-          </div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,hsl(260_84%_63%/0.15),transparent)] pointer-events-none" />
-        </>
+        <motion.div
+          animate={{ opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 3, repeat: Infinity }}
+          className={cn("absolute inset-0 rounded-3xl pointer-events-none", glowColor)}
+        />
       )}
 
-      <div className="relative">
-        <h3 className="text-lg font-display font-bold mb-1">{title}</h3>
-        <div className="mb-7 flex items-end gap-1.5">
-          <span className="text-5xl font-display font-black">${price}</span>
-          <span className="text-white/35 mb-1.5 text-sm">/mo</span>
+      {/* Background gradient */}
+      <div className={cn("absolute inset-0 pointer-events-none", gradient)} />
+      <div className="absolute inset-0 glass-elevated pointer-events-none" />
+
+      {/* Popular badge */}
+      {badge && (
+        <div className="absolute -top-px inset-x-0 flex justify-center">
+          <div className={cn("text-[11px] font-bold px-5 py-1.5 rounded-b-xl uppercase tracking-widest", color, "bg-gradient-to-r from-primary to-cyan-500 text-white shadow-[0_4px_16px_hsl(260_84%_63%/0.4)]")}>
+            {badge}
+          </div>
         </div>
-        <ul className="space-y-3 mb-8">
-          {features.map((f: string, i: number) => (
-            <li key={i} className="flex items-center gap-3 text-sm text-white/65">
-              <div className={cn("w-4 h-4 rounded-full flex items-center justify-center shrink-0",
-                highlighted ? "bg-primary/25" : "bg-white/8"
+      )}
+
+      <div className="relative flex flex-col flex-1 p-7 pt-8">
+        {/* Header */}
+        <div className="flex items-start justify-between mb-6">
+          <div>
+            <div className={cn("inline-flex items-center gap-2 mb-2 text-xs font-bold uppercase tracking-widest", color)}>
+              <Icon className="w-3.5 h-3.5" />
+              {title}
+            </div>
+            <p className="text-white/40 text-sm leading-snug max-w-[180px]">{subtitle}</p>
+          </div>
+          <div className={cn("w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-[0_2px_12px_hsl(260_84%_63%/0.12)]", borderColor, gradient)}>
+            <Icon className={cn("w-5 h-5", color)} />
+          </div>
+        </div>
+
+        {/* Price */}
+        <div className="mb-7">
+          <div className="flex items-end gap-1.5">
+            <span className="text-sm text-white/35 mb-2">$</span>
+            <span
+              className={cn("text-5xl font-black leading-none tracking-tight", highlighted ? color : "text-white")}
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              {price}
+            </span>
+            <div className="mb-1.5">
+              <span className="text-white/30 text-sm block leading-tight">/mo</span>
+              {annual && savings > 0 && (
+                <span className="text-emerald-400 text-[11px] font-bold">save {savings}%</span>
+              )}
+            </div>
+          </div>
+          {monthlyPrice === 0 && (
+            <p className="text-white/25 text-xs mt-1">Free forever, no credit card</p>
+          )}
+        </div>
+
+        {/* Divider */}
+        <div className={cn("h-px mb-6 rounded-full", highlighted ? "bg-gradient-to-r from-transparent via-primary/40 to-transparent" : "bg-white/6")} />
+
+        {/* Features */}
+        <ul className="space-y-3 mb-8 flex-1">
+          {features.map((f, i) => (
+            <li key={i} className={cn("flex items-start gap-3 text-sm", f.included ? (f.highlight ? cn("font-semibold", color) : "text-white/70") : "text-white/22 line-through")}>
+              <div className={cn(
+                "w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5",
+                f.included
+                  ? (highlighted ? cn("bg-primary/20 border", borderColor) : "bg-white/8 border border-white/10")
+                  : "bg-white/4 border border-white/6"
               )}>
-                <Check className={cn("w-2.5 h-2.5", highlighted ? "text-primary" : "text-white/50")} />
+                <Check className={cn("w-3 h-3", f.included ? (highlighted ? color : "text-white/55") : "text-white/20")} />
               </div>
-              {f}
+              <span>{f.text}</span>
             </li>
           ))}
         </ul>
+
+        {/* CTA */}
         <motion.button
-          whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
           onClick={onClick}
           className={cn(
-            "w-full py-3.5 rounded-xl font-bold text-sm transition-all group relative overflow-hidden",
+            "w-full py-3.5 rounded-2xl font-bold text-sm transition-all relative overflow-hidden group flex items-center justify-center gap-2",
             highlighted
-              ? "bg-primary hover:bg-primary/85 text-white glow-lg"
-              : "border border-white/12 hover:bg-white/10 hover:border-white/20 text-white/70 hover:text-white"
+              ? "bg-primary hover:bg-primary/90 text-white shadow-[0_0_32px_hsl(260_84%_63%/0.35)]"
+              : "border border-white/12 hover:border-white/22 hover:bg-white/6 text-white/65 hover:text-white"
           )}
         >
-          {highlighted && <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />}
-          <span className="relative">Get Started</span>
+          {highlighted && (
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/12 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+          )}
+          <span className="relative">{monthlyPrice === 0 ? "Get Started Free" : "Start Plan"}</span>
+          <ArrowRight className="relative w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
         </motion.button>
       </div>
     </motion.div>
@@ -584,9 +655,11 @@ function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
 // ── Main Landing Page ─────────────────────────────────────────────
 export default function LandingPage() {
   const [, setLocation] = useLocation();
-  const { data: user } = useGetMe();
+  const { data: userData } = useGetMe();
+  const user = (userData as any)?.user ?? null;
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [lang, setLang] = useState<LangCode>("en");
+  const [annualBilling, setAnnualBilling] = useState(false);
   const t = LANGS[lang];
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
@@ -608,6 +681,7 @@ export default function LandingPage() {
   };
 
   return (
+    <>
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden page-enter" dir={t.dir}>
       {/* ── Navigation ── */}
       <motion.nav
@@ -681,7 +755,7 @@ export default function LandingPage() {
       </motion.nav>
 
       {/* ── Hero ── */}
-      <section ref={heroRef} className="relative pt-40 pb-28 md:pt-56 md:pb-40 flex flex-col items-center text-center overflow-hidden">
+      <section ref={heroRef} className="relative pt-28 pb-20 sm:pt-36 sm:pb-28 md:pt-52 md:pb-40 flex flex-col items-center text-center overflow-hidden">
         {/* Background layers */}
         <div className="absolute inset-0 -z-10 overflow-hidden">
           <motion.div style={{ scale: heroBgScale }} className="absolute inset-0">
@@ -980,54 +1054,143 @@ export default function LandingPage() {
       </section>
 
       {/* ── Pricing ── */}
-      <section id="pricing" className="py-36 px-5 max-w-6xl mx-auto relative">
-        <FadeIn className="text-center mb-20">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl md:text-5xl font-display font-bold mb-4 text-balance"
-          >
-            Simple, transparent pricing
-          </motion.h2>
-          <motion.p 
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-white/45 text-lg font-light"
-          >
-            No surprises. No hidden fees...</motion.p>
+      <section id="pricing" className="py-24 md:py-36 px-4 sm:px-6 max-w-6xl mx-auto relative">
+        {/* Section header */}
+        <FadeIn className="text-center mb-12 md:mb-16">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-elevated border-primary/25 text-sm font-semibold text-primary mb-6 shadow-[0_0_20px_hsl(260_84%_63%/0.1)]">
+            <Layers className="w-3.5 h-3.5" />
+            Choose your plan
+          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold mb-4 text-balance leading-tight">
+            Simple, transparent{" "}
+            <span className="text-gradient">pricing</span>
+          </h2>
+          <p className="text-white/45 text-base sm:text-lg font-light max-w-lg mx-auto">
+            No surprises. No hidden fees. Upgrade or downgrade anytime.
+          </p>
+
+          {/* Billing toggle */}
+          <div className="mt-8 inline-flex items-center gap-3 p-1.5 rounded-2xl glass-elevated border border-white/8 shadow-[0_2px_12px_hsl(260_84%_63%/0.06)]">
+            <button
+              onClick={() => setAnnualBilling(false)}
+              className={cn(
+                "px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
+                !annualBilling
+                  ? "bg-white/10 text-white shadow-[0_2px_8px_hsl(260_84%_63%/0.12)] border border-white/12"
+                  : "text-white/40 hover:text-white/65"
+              )}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setAnnualBilling(true)}
+              className={cn(
+                "px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2",
+                annualBilling
+                  ? "bg-primary/20 text-primary border border-primary/25 shadow-[0_2px_8px_hsl(260_84%_63%/0.12)]"
+                  : "text-white/40 hover:text-white/65"
+              )}
+            >
+              Annual
+              <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 px-2 py-0.5 rounded-full font-bold">
+                −25%
+              </span>
+            </button>
+          </div>
         </FadeIn>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        {/* Cards grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 items-stretch">
           {[
             {
-              title: "Free", price: "0",
-              features: ["10 tasks / month", "2 parallel agents", "Core tools only", "Community support"],
+              id: "free",
+              title: "Starter",
+              subtitle: "For personal projects & exploration",
+              monthlyPrice: 0,
+              annualPrice: 0,
+              icon: Zap,
+              color: "text-white/70",
+              gradient: "bg-gradient-to-b from-white/4 to-transparent",
+              borderColor: "border-white/10",
+              glowColor: "",
+              features: [
+                { text: "10 tasks / month", included: true },
+                { text: "2 parallel agents", included: true },
+                { text: "Core 10 tools", included: true },
+                { text: "Community support", included: true },
+                { text: "Persistent memory", included: false },
+                { text: "File manager", included: false },
+                { text: "Priority queue", included: false },
+              ],
             },
             {
-              title: "Pro", price: "29",
-              features: ["Unlimited tasks", "6 parallel agents", "All 21 tools", "Priority execution", "Persistent memory", "File manager access"],
+              id: "pro",
+              title: "Pro",
+              subtitle: "For power users who need maximum output",
+              monthlyPrice: 29,
+              annualPrice: 22,
+              icon: Cpu,
+              badge: "Most Popular",
+              color: "text-violet-400",
+              gradient: "bg-gradient-to-b from-primary/12 to-cyan-500/4",
+              borderColor: "border-primary/40",
+              glowColor: "bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,hsl(260_84%_63%/0.18),transparent)]",
               highlighted: true,
+              features: [
+                { text: "Unlimited tasks", included: true, highlight: true },
+                { text: "6 parallel agents", included: true, highlight: true },
+                { text: "All 21 tools", included: true, highlight: true },
+                { text: "Priority execution", included: true },
+                { text: "Persistent memory", included: true },
+                { text: "File manager access", included: true },
+                { text: "API access", included: false },
+              ],
             },
             {
-              title: "Enterprise", price: "99",
-              features: ["Custom agent configs", "Full API access", "Dedicated infra", "24/7 SLA", "Custom integrations", "SAML SSO"],
+              id: "enterprise",
+              title: "Enterprise",
+              subtitle: "For teams & organizations at scale",
+              monthlyPrice: 99,
+              annualPrice: 74,
+              icon: Shield,
+              color: "text-amber-400",
+              gradient: "bg-gradient-to-b from-amber-500/6 to-transparent",
+              borderColor: "border-amber-500/20",
+              glowColor: "",
+              features: [
+                { text: "Everything in Pro", included: true, highlight: true },
+                { text: "Full REST API access", included: true },
+                { text: "Custom agent configs", included: true },
+                { text: "Dedicated infra", included: true },
+                { text: "SAML SSO", included: true },
+                { text: "24/7 SLA support", included: true },
+                { text: "Custom integrations", included: true },
+              ],
             },
           ].map((plan, i) => (
-            <FadeIn key={i} delay={i * 0.1}>
-              <PricingCard {...plan} onClick={handleStart} />
+            <FadeIn key={plan.id} delay={i * 0.08} className="flex flex-col">
+              <PricingCard
+                {...plan}
+                annual={annualBilling}
+                onClick={handleStart}
+              />
             </FadeIn>
           ))}
         </div>
+
+        {/* Bottom note */}
+        <FadeIn className="text-center mt-10 text-sm text-white/25">
+          All plans include SSL, 99.9% uptime SLA, and GDPR compliance.{" "}
+          <button onClick={handleStart} className="text-primary/60 hover:text-primary transition-colors underline underline-offset-2">
+            Compare all features →
+          </button>
+        </FadeIn>
       </section>
 
       {/* ── CTA Banner ── */}
-      <section className="py-24 px-5">
+      <section className="py-16 md:py-24 px-4 sm:px-6">
         <FadeIn>
-          <div className="relative max-w-4xl mx-auto glass-card rounded-3xl overflow-hidden p-14 text-center border border-primary/15">
+          <div className="relative max-w-4xl mx-auto glass-card rounded-3xl overflow-hidden p-8 sm:p-10 md:p-14 text-center border border-primary/15">
             {/* Background effects */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,hsl(260_84%_63%/0.1),transparent)] pointer-events-none" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_100%,hsl(186_100%_50%/0.05),transparent)] pointer-events-none" />
@@ -1083,8 +1246,9 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Auth Modal */}
-      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </div>
+    {/* Auth Modal — outside overflow-x-hidden div to allow fixed positioning */}
+    <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+    </>
   );
 }
