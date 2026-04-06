@@ -28,6 +28,15 @@ async function buildAll() {
     // - uses native modules and loads them dynamically (e.g. sharp)
     // - use path traversal to read files (e.g. @google-cloud/secret-manager loads sibling .proto files)
     external: [
+      "openai",
+      "zod",
+      "express-session",
+      "connect-pg-simple",
+      "bcryptjs",
+      "cron-parser",
+      "@slack/web-api",
+      "@notionhq/client",
+      "@octokit/rest",
       "*.node",
       "sharp",
       "better-sqlite3",

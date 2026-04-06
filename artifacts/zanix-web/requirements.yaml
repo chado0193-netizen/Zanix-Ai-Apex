@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For cinematic animations, glowing effects, and smooth layout transitions"
+  "react-markdown": "To render agent responses with proper markdown formatting"
+  "remark-gfm": "For markdown tables and advanced formatting support"
+  "clsx": "For merging dynamic class names"
+  "tailwind-merge": "For resolving Tailwind CSS class conflicts"
+
+images:
+  - path: "artifacts/zanix-web/public/images/hero-bg.png"
+    description: "Deep obsidian background with electric violet and cyan glowing particle mesh and nebulous cosmic energy, ultra premium, abstract glassmorphism, dark space theme"
+    aspect_ratio: "16:9"
+  - path: "artifacts/zanix-web/public/images/multi-agent.png"
+    description: "Abstract 3D diagram showing a glowing central orb splitting into 6 smaller specialized vibrant orbs (violet and cyan), high tech, sleek, cinematic lighting, dark background"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated Orval hooks from @workspace/api-client-react
+  - Implementing session-based auth (cookies) via standard mutations
+  - Aggregating chat history by merging tasks and orchestrations locally

@@ -16,6 +16,21 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Zanix AI Features Implemented
+
+### Frontend (zanix-web)
+- **Hero font**: Exo 2 (900 italic) for "The AI Agent That Actually Ships"
+- **Stats font**: Space Grotesk (700, tabular-nums) for animated counters
+- **Language Switcher**: 6 languages (en/ar/fr/es/de/pt) fully functional, RTL for Arabic
+- **Streaming UI**: `StreamingText` component types out new agent responses character-by-character with cursor blink
+- **Action Confirmation**: `ActionConfirmDialog` component with low/medium/high risk levels, `actionConfirm` state
+- **Ultra-smooth scroll**: `scroll-behavior: smooth` global
+
+### Backend (api-server)
+- **Context Compression**: `src/agent/memory/context-compressor.ts` — auto-compresses conversation history when >8000 estimated tokens using GPT-4o-mini
+- **Hybrid Search**: `src/agent/memory/hybrid-search.ts` — keyword + semantic (Jaccard) scoring with configurable weights
+- **Task Checkpoints**: `src/agent/autopilot/task-checkpoint.ts` — in-memory checkpoint save/resume, dynamic max-iterations based on goal complexity (8–30)
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
