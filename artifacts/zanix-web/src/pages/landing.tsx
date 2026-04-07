@@ -657,7 +657,6 @@ export default function LandingPage() {
   const [, setLocation] = useLocation();
   const { data: userData } = useGetMe();
   const user = (userData as any)?.user ?? null;
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [lang, setLang] = useState<LangCode>("en");
   const [annualBilling, setAnnualBilling] = useState(false);
   const t = LANGS[lang];
@@ -670,18 +669,13 @@ export default function LandingPage() {
 
   const handleStart = () => {
     if (user) {
-      if (user.onboardingCompleted) {
-        setLocation("/chat");
-      } else {
-        setLocation("/onboarding");
-      }
+      setLocation(user.onboardingCompleted ? "/chat" : "/onboarding");
     } else {
-      setAuthModalOpen(true);
+      setLocation("/auth");
     }
   };
 
   return (
-    <>
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden page-enter" dir={t.dir}>
       {/* ── Navigation ── */}
       <motion.nav
@@ -731,7 +725,7 @@ export default function LandingPage() {
               <motion.button 
                 whileHover={{ scale: 1.03, y: -1 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => setAuthModalOpen(true)} 
+                onClick={() => setLocation("/auth")} 
                 className="text-sm font-semibold text-white/50 hover:text-white transition-colors hidden sm:block relative group"
               >
                 {t.ctaSignIn}
@@ -1247,8 +1241,5 @@ export default function LandingPage() {
       </footer>
 
     </div>
-    {/* Auth Modal — outside overflow-x-hidden div to allow fixed positioning */}
-    <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
-    </>
   );
 }

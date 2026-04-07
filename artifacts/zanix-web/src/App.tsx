@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import LandingPage from "./pages/landing";
+import AuthPage from "./pages/auth";
 import OnboardingPage from "./pages/onboarding";
 import ChatPage from "./pages/chat";
 import IntegrationsPage from "./pages/integrations";
@@ -27,6 +28,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/auth" component={AuthPage} />
       <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/chat" component={ChatPage} />
       <Route path="/chat/:sessionId" component={ChatPage} />
